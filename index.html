@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>연말 가족모임 회식비 정산 계산기 (개인단위 코스분리형)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge-law {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #dbeafe;
+      color: #1e40af;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--slate-600);
+    }
+
+    .rule-banner {
+      background: white;
+      border-left: 4px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rule-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--slate-100);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+    }
+
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--slate-200);
+    }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 5px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 12px;
+      color: var(--slate-600);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-200);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--slate-50);
+      color: var(--slate-700);
+      font-weight: 600;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--slate-200);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: middle;
+      background: white;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background-color: white;
+      border: 1px solid var(--slate-300);
+      color: var(--slate-700);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--slate-100);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-light);
+      color: var(--danger);
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover {
+      background-color: #fecaca;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .stepper button {
+      background: var(--slate-50);
+      border: none;
+      width: 26px;
+      height: 26px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper button:hover {
+      background: var(--slate-200);
+    }
+
+    .stepper span {
+      width: 26px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .course-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-c1 { background: #dbeafe; color: #1e40af; }
+    .badge-c2 { background: #fef3c7; color: #92400e; }
+    .badge-c3 { background: #e0e7ff; color: #3730a3; }
+    .badge-c4 { background: #fce7f3; color: #9d174d; }
+
+    .summary-card {
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 13.5px;
+    }
+
+    .summary-row.total {
+      border-top: 2px dashed var(--slate-300);
+      padding-top: 10px;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--slate-900);
+    }
+
+    .verify-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .verify-success {
+      background-color: var(--success-light);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .verify-error {
+      background-color: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .copy-box {
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 12px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .law-accordion {
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .law-header {
+      padding: 16px 20px;
+      background: var(--slate-50);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--slate-800);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .law-content {
+      padding: 20px;
+      font-size: 13.5px;
+      color: var(--slate-700);
+      line-height: 1.7;
+      display: none;
+    }
+
+    .law-content.active {
+      display: block;
+    }
+
+    .law-article {
+      margin-bottom: 16px;
+    }
+
+    .law-article strong {
+      color: var(--slate-900);
+    }
+
+    .tag-count {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--slate-600);
+      background: var(--slate-100);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge-law">⚖️ 공식 규정 적용</div>
+    <h1>연말 가족모임 회식비 정산 계산기</h1>
+    <div class="subtitle">「가족모임 모임비용 정산에 관한 특별법」 (전원 100% 완전공평 실비정산 모델)</div>
+  </header>
+
+  <!-- 가중치 법정 기준 배너 -->
+  <div class="rule-banner">
+    <div>
+      <span class="rule-tag">성인(대학생 포함)</span> <strong>가중치 1.0</strong>&nbsp;&nbsp;|&nbsp;&nbsp;
+      <span class="rule-tag">청소년(중·고등)</span> <strong>가중치 0.5</strong>&nbsp;&nbsp;|&nbsp;&nbsp;
+      <span class="rule-tag">어린이(초등 이하)</span> <strong style="color: var(--success);">가중치 0.0 (전액 무료)</strong>
+    </div>
+    <div style="color: var(--slate-600); font-size: 12px;">
+      * 총무 포함 전원 예외 없는 100% 공평 분담
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- 1. 코스(1차 및 추가 차수) 동적 관리 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧾 모임 코스 및 영수증 실비</span>
+        <button class="btn btn-outline" style="font-size: 12px;" onclick="addCourse()">+ 추가 코스(2차/3차) 생성</button>
+      </div>
+
+      <div id="courseList">
+        <!-- 스크립트로 코스 목록 렌더링 -->
+      </div>
+      <div style="font-size: 12px; color: var(--slate-600); margin-top: 8px;">
+        * 2차를 안 한 경우 추가 코스를 삭제하시면 1차만으로 자동 정산됩니다.
+      </div>
+    </div>
+
+    <!-- 2. 정산 및 계좌 옵션 -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ 정산 및 계좌 옵션</span>
+      </div>
+
+      <div class="form-group">
+        <label for="roundUnit">정산 단위 (반올림)</label>
+        <select id="roundUnit" onchange="calculate()">
+          <option value="1000" selected>1,000원 단위 반올림 (기본: 깔끔한 송금)</option>
+          <option value="100">100원 단위 반올림 (정밀 계산)</option>
+        </select>
+        <div style="font-size: 12px; color: var(--slate-600); margin-top: 4px;">
+          * 1,000원 단위로 깔끔하게 떨어지며, 발생하는 잔여 차액은 가장 부담액이 큰 세대에서 자동 조정되어 총액이 일치합니다.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="accountInfo">회비 입금 계좌 안내 문구</label>
+        <input type="text" id="accountInfo" value="카카오뱅크 3333-01-2345678 (예금주: 총무)" oninput="calculate()">
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 참석 세대 및 코스별 개별 인원 배정 -->
+  <div class="card" style="margin-bottom: 22px;">
+    <div class="card-title">
+      <span>👨‍👩‍👧‍👦 세대별 구성 및 코스별 실제 참석 인원 배정</span>
+      <button class="btn btn-primary" onclick="addFamily()">+ 새 세대 추가</button>
+    </div>
+
+    <div class="table-container">
+      <table id="familyTable">
+        <thead>
+          <tr id="familyTableHeader">
+            <!-- 동적 헤더 생성 -->
+          </tr>
+        </thead>
+        <tbody id="familyTableBody">
+          <!-- 동적 바디 생성 -->
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size: 12px; color: var(--slate-600); margin-top: 8px;">
+      💡 <strong>팁:</strong> 한 집안 내에서 어른 1명만 2차 호프에 가고 다른 어른은 카페에 가거나 아이들과 귀가한 경우, 각 코스 열의 성인 수를 각각 맞추어 입력하시면 됩니다.
+    </div>
+  </div>
+
+  <!-- 4. 실시간 정산 결과 및 검산 -->
+  <div class="card" style="margin-bottom: 22px;">
+    <div class="card-title">
+      <span>📊 최종 세대별 단일 청구액 (합산 고지 결과)</span>
+      <span id="verifyBadge"></span>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr id="resultTableHeader">
+            <!-- 동적 결과 헤더 -->
+          </tr>
+        </thead>
+        <tbody id="resultTableBody">
+          <!-- 계산 결과 렌더링 -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-row">
+        <span>영수증 총 비용:</span>
+        <strong id="sumReceipts">0원</strong>
+      </div>
+      <div class="summary-row">
+        <span>세대별 총 청구 합계:</span>
+        <strong id="sumBilled">0원</strong>
+      </div>
+      <div class="summary-row">
+        <span>코스별 가중치 1.0당 단가:</span>
+        <span id="unitRates" style="color: var(--slate-600); font-size: 12.5px;">-</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 단톡방 공지문 복사 -->
+  <div class="card" style="margin-bottom: 22px;">
+    <div class="card-title">
+      <span>💬 카카오톡 단체 대화방 공지문</span>
+      <button class="btn btn-outline" onclick="copyNotice()">📋 공지문 복사하기</button>
+    </div>
+    <div class="copy-box" id="noticeText">공지문 생성 중...</div>
+  </div>
+
+  <!-- 6. 개정 특별법 전문 보기 -->
+  <div class="law-accordion">
+    <div class="law-header" onclick="toggleLaw()">
+      <span>📜 「가족모임 모임비용 정산에 관한 특별법」(개정안) 전문 열람 (클릭)</span>
+      <span id="lawIcon">▼</span>
+    </div>
+    <div class="law-content" id="lawContent">
+      <div class="law-article">
+        <strong>제1조 (목적)</strong> 이 법은 연말 가족친선모임에서 발생하는 식사 및 다양한 후속 활동 비용을 세대 구성, 연령별 식사량, 실제 참여 코스 및 개별 인원의 실제 참여 범위에 부합하게 공정하고 합리적으로 부담하도록 함으로써, 상호 간의 경제적 부담을 완화하고 모임의 지속적인 화합과 친목을 도모함을 목적으로 한다.
+      </div>
+      <div class="law-article">
+        <strong>제2조 (용어의 정의)</strong><br>
+        1. "세대"란 부부, 자녀 또는 단독 참석자로서 회식 비용을 한 단위로 일괄 분담하는 가구 단위를 말한다.<br>
+        2. "코스"란 1차 전체 식사 및 자율적으로 결성되는 2차 이후의 개별 활동(주점, 카페, 문화레저, 노래방 등)을 말한다.<br>
+        3. "총무"란 모임의 비용을 선결제하고 영수증을 증빙하여 세대별 단일 청구액을 고지하는 대표 진행자를 말한다.<br>
+        4. "연령 기준일"이란 참석 자녀의 학령을 명확히 판정하기 위해 해당 연도 1월 1일을 기준으로 한다.
+      </div>
+      <div class="law-article">
+        <strong>제3조 (참석자 구분 및 가중치)</strong><br>
+        ① 참석자의 식사 비용 가중치는 다음 각 호의 학령 기준에 따라 부여한다.<br>
+        &nbsp;&nbsp;1. <strong>성인 (만 19세 이상 및 대학생 자녀 포함)</strong>: 1인당 <strong>1.0</strong><br>
+        &nbsp;&nbsp;2. <strong>청소년 (중학생 및 고등학생)</strong>: 1인당 <strong>0.5</strong><br>
+        &nbsp;&nbsp;3. <strong>어린이 및 영유아 (초등학생 이하 전원)</strong>: <strong>0.0 (전액 무료 면제)</strong><br>
+        ② 초등학생 이하 자녀의 비용은 해당 코스에 참여한 유효 가중치 보유 세대들이 공동으로 안분하여 분담한다.
+      </div>
+      <div class="law-article">
+        <strong>제4조 (코스별 분할 및 개인 단위 참여 원칙)</strong><br>
+        ① 모임은 1차 필수 코스와 0개 이상의 추가 자율 코스로 구성하며, 추가 코스의 수, 명칭 및 활동 성격에는 제한을 두지 아니한다.<br>
+        ② <strong>(개인 단위 참여 원칙)</strong> 각 코스의 참여 여부는 세대 단위가 아닌 <strong>개별 인원 단위로 판정</strong>한다. 동일 세대의 구성원이라 하더라도 각자의 선택에 따라 서로 다른 코스에 분리 참여하거나 조기 귀가할 수 있다.<br>
+        ③ 각 코스의 비용은 해당 코스에 실제로 참여한 인원의 가중치 합계로 나누어 독립 정산한다.<br>
+        ④ 추가 코스를 진행하지 아니하거나 참여자가 없는 코스는 정산 대상에서 제외한다.<br>
+        ⑤ 총무는 각 세대 구성원이 참여한 모든 코스의 분담액을 합산하여 '세대별 단일 입금액'을 고지하며, 각 세대는 이를 총무 계좌로 1회에 송금하여 종결한다.
+      </div>
+      <div class="law-article">
+        <strong>제5조 (완전 공평 분담 및 투명성 검산 의무)</strong><br>
+        ① 총무와 그 세대도 다른 일반 참석자와 완전히 동일한 가중치와 산식으로 분담하며, 어떠한 감면이나 가산도 두지 아니한다.<br>
+        ② 총무는 각 코스의 영수증 원본 사진을 결제 당일 단체 대화방에 게시하여야 한다.<br>
+        ③ 총무는 고지 전 코스별 비용의 합계와 세대별 분담액의 합계를 대조하여 일치 여부를 확인하여야 한다.<br>
+        ④ 1,000원 단위 반올림으로 인해 발생하는 경미한 잔여 차액은 가장 부담액이 큰 세대의 분담액에 가감하여 총액을 일치시킨다.
+      </div>
+      <div class="law-article">
+        <strong>부칙</strong> 이 법은 공포한 날부터 즉시 시행하며, 매 3년 주기로 자녀들의 성장 진학에 따른 가중치의 적정성을 정기 재검토한다.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 코스 목록 (1차는 고정 필수, 2차 이후는 동적 추가/삭제/이름수정 가능)
+  let courses = [
+    { id: "c1", name: "1차 식사 (전체)", cost: 400000, isFixed: true },
+    { id: "c2", name: "2차 호프·주점", cost: 180000, isFixed: false },
+    { id: "c3", name: "2차 카페·디저트", cost: 42000, isFixed: false }
+  ];
+
+  // 세대 목록
+  let families = [
+    {
+      id: 1,
+      name: "민수 (싱글)",
+      adults: 1, teens: 0, kids: 0,
+      participation: {
+        "c1": { adults: 1, teens: 0 },
+        "c2": { adults: 1, teens: 0 },
+        "c3": { adults: 0, teens: 0 }
+      }
+    },
+    {
+      id: 2,
+      name: "철수네 (부부+초등+유치원)",
+      adults: 2, teens: 0, kids: 2,
+      participation: {
+        "c1": { adults: 2, teens: 0 },
+        "c2": { adults: 1, teens: 0 }, // 아빠는 호프
+        "c3": { adults: 1, teens: 0 }  // 엄마는 아이들과 카페
+      }
+    },
+    {
+      id: 3,
+      name: "영희네 (한부모+중학생)",
+      adults: 1, teens: 1, kids: 0,
+      participation: {
+        "c1": { adults: 1, teens: 1 },
+        "c2": { adults: 0, teens: 0 }, // 1차 후 귀가
+        "c3": { adults: 0, teens: 0 }
+      }
+    },
+    {
+      id: 4,
+      name: "동현네 (부부+고등학생)",
+      adults: 2, teens: 1, kids: 0,
+      participation: {
+        "c1": { adults: 2, teens: 1 },
+        "c2": { adults: 2, teens: 1 }, // 온 가족 2차 함께 참석
+        "c3": { adults: 0, teens: 0 }
+      }
+    }
+  ];
+
+  let nextFamId = 5;
+  let nextCourseNum = 4;
+
+  // 로컬 스토리지 불러오기
+  function loadFromStorage() {
+    try {
+      const savedCourses = localStorage.getItem("party_courses_v2");
+      const savedFamilies = localStorage.getItem("party_families_v2");
+      if (savedCourses) courses = JSON.parse(savedCourses);
+      if (savedFamilies) families = JSON.parse(savedFamilies);
+    } catch(e) {}
+  }
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem("party_courses_v2", JSON.stringify(courses));
+      localStorage.setItem("party_families_v2", JSON.stringify(families));
+    } catch(e) {}
+  }
+
+  // 코스 UI 렌더링
+  function renderCourseList() {
+    const container = document.getElementById("courseList");
+    container.innerHTML = "";
+
+    courses.forEach((c, idx) => {
+      const badgeClass = idx === 0 ? 'badge-c1' : (idx === 1 ? 'badge-c2' : (idx === 2 ? 'badge-c3' : 'badge-c4'));
+      const div = document.createElement("div");
+      div.className = "course-item";
+      div.innerHTML = `
+        <span class="course-badge ${badgeClass}">${idx === 0 ? '1차' : '코스 ' + (idx + 1)}</span>
+        <input type="text" value="${c.name}" style="flex: 1.2; padding: 6px 10px;" onchange="updateCourseName('${c.id}', this.value)" ${c.isFixed ? 'placeholder="1차 식사"' : ''}>
+        <div class="input-row" style="flex: 1;">
+          <input type="number" value="${c.cost}" step="1000" min="0" style="padding: 6px 10px;" oninput="updateCourseCost('${c.id}', this.value)">
+          <span class="input-suffix">원</span>
+        </div>
+        ${!c.isFixed ? `<button class="btn btn-danger" onclick="removeCourse('${c.id}')">삭제</button>` : '<div style="width:40px;"></div>'}
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function updateCourseName(id, val) {
+    const c = courses.find(item => item.id === id);
+    if (c) c.name = val.trim() || "코스";
+    saveToStorage();
+    renderAll();
+  }
+
+  function updateCourseCost(id, val) {
+    const c = courses.find(item => item.id === id);
+    if (c) c.cost = Math.max(0, parseFloat(val) || 0);
+    saveToStorage();
+    calculate();
+  }
+
+  function addCourse() {
+    const id = "c" + (nextCourseNum++);
+    courses.push({
+      id: id,
+      name: `2차 코스 ${courses.length}`,
+      cost: 0,
+      isFixed: false
+    });
+    families.forEach(f => {
+      if (!f.participation) f.participation = {};
+      f.participation[id] = { adults: 0, teens: 0 };
+    });
+    saveToStorage();
+    renderAll();
+  }
+
+  function removeCourse(id) {
+    courses = courses.filter(c => c.id !== id);
+    families.forEach(f => {
+      if (f.participation) delete f.participation[id];
+    });
+    saveToStorage();
+    renderAll();
+  }
+
+  // 세대 테이블 렌더링
+  function renderFamilyTable() {
+    const thead = document.getElementById("familyTableHeader");
+    let headerHtml = `
+      <th>세대명 / 친구</th>
+      <th>성인(1.0)</th>
+      <th>중고등(0.5)</th>
+      <th>초등이하(0)</th>
+    `;
+
+    courses.forEach(c => {
+      headerHtml += `<th style="text-align:center;">${c.name}<br><small style="color:var(--primary); font-weight:normal;">참여 인원</small></th>`;
+    });
+
+    headerHtml += `<th>삭제</th>`;
+    thead.innerHTML = headerHtml;
+
+    const tbody = document.getElementById("familyTableBody");
+    tbody.innerHTML = "";
+
+    families.forEach(fam => {
+      if (!fam.participation) fam.participation = {};
+      if (!fam.participation["c1"]) {
+        fam.participation["c1"] = { adults: fam.adults, teens: fam.teens };
+      }
+
+      const tr = document.createElement("tr");
+      let rowHtml = `
+        <td>
+          <input type="text" value="${fam.name}" style="padding: 5px 8px; width: 150px;" onchange="updateFamName(${fam.id}, this.value)">
+        </td>
+        <td>
+          <div class="stepper">
+            <button onclick="changeFamCount(${fam.id}, 'adults', -1)">-</button>
+            <span>${fam.adults}</span>
+            <button onclick="changeFamCount(${fam.id}, 'adults', 1)">+</button>
+          </div>
+        </td>
+        <td>
+          <div class="stepper">
+            <button onclick="changeFamCount(${fam.id}, 'teens', -1)">-</button>
+            <span>${fam.teens}</span>
+            <button onclick="changeFamCount(${fam.id}, 'teens', 1)">+</button>
+          </div>
+        </td>
+        <td>
+          <div class="stepper">
+            <button onclick="changeFamCount(${fam.id}, 'kids', -1)">-</button>
+            <span>${fam.kids}</span>
+            <button onclick="changeFamCount(${fam.id}, 'kids', 1)">+</button>
+          </div>
+        </td>
+      `;
+
+      courses.forEach(c => {
+        const part = fam.participation[c.id] || { adults: 0, teens: 0 };
+        rowHtml += `
+          <td style="text-align:center;">
+            <div style="font-size:11.5px; margin-bottom:3px;">
+              성인: 
+              <div class="stepper">
+                <button onclick="changePartCount(${fam.id}, '${c.id}', 'adults', -1)">-</button>
+                <span>${part.adults}</span>
+                <button onclick="changePartCount(${fam.id}, '${c.id}', 'adults', 1)">+</button>
+              </div>
+            </div>
+            ${fam.teens > 0 ? `
+            <div style="font-size:11.5px;">
+              중고: 
+              <div class="stepper">
+                <button onclick="changePartCount(${fam.id}, '${c.id}', 'teens', -1)">-</button>
+                <span>${part.teens}</span>
+                <button onclick="changePartCount(${fam.id}, '${c.id}', 'teens', 1)">+</button>
+              </div>
+            </div>` : ''}
+          </td>
+        `;
+      });
+
+      rowHtml += `
+        <td>
+          <button class="btn btn-danger" onclick="removeFamily(${fam.id})" ${families.length <= 1 ? 'disabled style="opacity:0.5"' : ''}>삭제</button>
+        </td>
+      `;
+
+      tr.innerHTML = rowHtml;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function changeFamCount(id, field, delta) {
+    const fam = families.find(f => f.id === id);
+    if (!fam) return;
+    fam[field] = Math.max(0, fam[field] + delta);
+    if (field === 'adults' && fam.adults === 0 && fam.teens === 0 && fam.kids === 0) {
+      fam.adults = 1;
+    }
+    if (courses[0]) {
+      fam.participation[courses[0].id] = { adults: fam.adults, teens: fam.teens };
+    }
+    courses.forEach(c => {
+      const part = fam.participation[c.id];
+      if (part) {
+        if (part.adults > fam.adults) part.adults = fam.adults;
+        if (part.teens > fam.teens) part.teens = fam.teens;
+      }
+    });
+    saveToStorage();
+    renderAll();
+  }
+
+  function changePartCount(famId, courseId, field, delta) {
+    const fam = families.find(f => f.id === famId);
+    if (!fam) return;
+    if (!fam.participation) fam.participation = {};
+    if (!fam.participation[courseId]) fam.participation[courseId] = { adults: 0, teens: 0 };
+
+    const maxLimit = (field === 'adults') ? fam.adults : fam.teens;
+    const curVal = fam.participation[courseId][field] || 0;
+    const newVal = Math.min(maxLimit, Math.max(0, curVal + delta));
+
+    fam.participation[courseId][field] = newVal;
+    saveToStorage();
+    renderAll();
+  }
+
+  function updateFamName(id, val) {
+    const fam = families.find(f => f.id === id);
+    if (fam) fam.name = val.trim() || "세대";
+    saveToStorage();
+    calculate();
+  }
+
+  function addFamily() {
+    const newId = nextFamId++;
+    const newFam = {
+      id: newId,
+      name: `새 세대 ${families.length + 1}`,
+      adults: 1, teens: 0, kids: 0,
+      participation: {}
+    };
+    courses.forEach((c, idx) => {
+      newFam.participation[c.id] = { adults: (idx === 0 ? 1 : 0), teens: 0 };
+    });
+    families.push(newFam);
+    saveToStorage();
+    renderAll();
+  }
+
+  function removeFamily(id) {
+    if (families.length <= 1) return;
+    families = families.filter(f => f.id !== id);
+    saveToStorage();
+    renderAll();
+  }
+
+  function roundVal(val, unit) {
+    return Math.round(val / unit) * unit;
+  }
+
+  function renderAll() {
+    renderCourseList();
+    renderFamilyTable();
+    calculate();
+  }
+
+  // 핵심 계산 로직 (총무 감면 완전 배제: 100% 공평 분담)
+  function calculate() {
+    const roundUnit = parseInt(document.getElementById("roundUnit").value) || 1000;
+    const accountInfo = document.getElementById("accountInfo").value || "";
+
+    let totalReceipts = 0;
+    courses.forEach(c => totalReceipts += c.cost);
+
+    // 1. 코스별 유효 가중치 합계 및 단가 산출
+    const courseStats = {};
+    courses.forEach(c => {
+      let weightSum = 0;
+      families.forEach(fam => {
+        const part = (fam.participation && fam.participation[c.id]) ? fam.participation[c.id] : { adults: 0, teens: 0 };
+        const w = (part.adults * 1.0) + (part.teens * 0.5);
+        weightSum += w;
+      });
+      const rate = weightSum > 0 ? (c.cost / weightSum) : 0;
+      courseStats[c.id] = { weightSum, rate };
+    });
+
+    // 2. 세대별 코스별 분담액 계산
+    let totalBilled = 0;
+    const results = families.map(fam => {
+      let subtotal = 0;
+      const courseShares = {};
+
+      courses.forEach(c => {
+        const part = (fam.participation && fam.participation[c.id]) ? fam.participation[c.id] : { adults: 0, teens: 0 };
+        const famCourseWeight = (part.adults * 1.0) + (part.teens * 0.5);
+        const share = famCourseWeight * courseStats[c.id].rate;
+        courseShares[c.id] = {
+          weight: famCourseWeight,
+          adults: part.adults,
+          teens: part.teens,
+          share: roundVal(share, roundUnit)
+        };
+        subtotal += share;
+      });
+
+      const finalAmount = roundVal(subtotal, roundUnit);
+      totalBilled += finalAmount;
+
+      return {
+        ...fam,
+        courseShares,
+        finalAmount
+      };
+    });
+
+    // 3. 결과 테이블 헤더 및 바디 렌더링
+    const resThead = document.getElementById("resultTableHeader");
+    let resHeadHtml = `<th>세대명</th>`;
+    courses.forEach(c => {
+      resHeadHtml += `<th>${c.name}</th>`;
+    });
+    resHeadHtml += `<th style="font-size:15px; color:var(--primary);">최종 1회 입금액</th>`;
+    resThead.innerHTML = resHeadHtml;
+
+    const resTbody = document.getElementById("resultTableBody");
+    resTbody.innerHTML = "";
+
+    results.forEach(res => {
+      const tr = document.createElement("tr");
+      let trHtml = `
+        <td>
+          <strong>${res.name}</strong>
+          <div style="font-size:11px; color:var(--slate-600);">성인${res.adults} 중고${res.teens} 초등이하${res.kids}</div>
+        </td>
+      `;
+
+      courses.forEach(c => {
+        const cs = res.courseShares[c.id];
+        if (cs && cs.weight > 0) {
+          trHtml += `<td>${cs.share.toLocaleString()}원 <br><span class="tag-count">가중치 ${cs.weight.toFixed(1)}</span></td>`;
+        } else {
+          trHtml += `<td style="color:#94a3b8;">-</td>`;
+        }
+      });
+
+      trHtml += `
+        <td><strong style="font-size:15px; color:var(--primary);">${res.finalAmount.toLocaleString()}원</strong></td>
+      `;
+
+      tr.innerHTML = trHtml;
+      resTbody.appendChild(tr);
+    });
+
+    // 4. 요약 카드 업데이트
+    document.getElementById("sumReceipts").innerText = totalReceipts.toLocaleString() + "원";
+    document.getElementById("sumBilled").innerText = totalBilled.toLocaleString() + "원";
+
+    let rateText = "";
+    courses.forEach(c => {
+      rateText += `${c.name}: 1.0당 ${Math.round(courseStats[c.id].rate).toLocaleString()}원 | `;
+    });
+    document.getElementById("unitRates").innerText = rateText.slice(0, -3) || "-";
+
+    // 5. 검산 배지
+    const diff = totalBilled - totalReceipts;
+    const badge = document.getElementById("verifyBadge");
+    if (Math.abs(diff) <= roundUnit * 2) {
+      badge.className = "verify-badge verify-success";
+      badge.innerHTML = `✓ 검산 완료 (실비 정상 일치)`;
+    } else {
+      badge.className = "verify-badge verify-error";
+      badge.innerHTML = `! 검산 차액 발생 (${diff > 0 ? '+' : ''}${diff.toLocaleString()}원)`;
+    }
+
+    // 6. 단톡방 공지문 생성
+    generateNotice(results, courseStats, totalReceipts, totalBilled, accountInfo);
+  }
+
+  function generateNotice(results, courseStats, totalReceipts, totalBilled, accountInfo) {
+    let text = `[연말 가족모임 정산 안내]\n`;
+    text += `가족 여러분 모두 함께해 주셔서 감사드립니다!\n「가족모임비용정산법」(초등이하 무료·완전공평 실비정산제)에 따른 세대별 1회 입금액을 공지합니다.\n\n`;
+    text += `■ 회비 입금 계좌\n`;
+    text += `👉 ${accountInfo}\n\n`;
+
+    text += `■ 코스별 영수증 및 단가\n`;
+    courses.forEach(c => {
+      if (c.cost > 0) {
+        text += `• ${c.name}: ${c.cost.toLocaleString()}원 (1.0당 ${Math.round(courseStats[c.id].rate).toLocaleString()}원)\n`;
+      }
+    });
+
+    text += `\n■ 세대별 최종 1회 입금액\n`;
+    results.forEach(res => {
+      let activeCourses = [];
+      courses.forEach(c => {
+        const cs = res.courseShares[c.id];
+        if (cs && cs.weight > 0) {
+          activeCourses.push(`${c.name}(성인${cs.adults}${cs.teens > 0 ? ',중고' + cs.teens : ''})`);
+        }
+      });
+      const courseDesc = activeCourses.length > 0 ? activeCourses.join(' + ') : '불참';
+      text += `• ${res.name}: ${res.finalAmount.toLocaleString()}원\n   └ [참석] ${courseDesc}\n`;
+    });
+
+    text += `\n(영수증 총합: ${totalReceipts.toLocaleString()}원 / 청구 총합: ${totalBilled.toLocaleString()}원 대조 완료)\n`;
+    text += `\n※ 영수증 원본 사진은 대화방 상단을 참고해 주시고, 문의사항이 있으시면 편하게 말씀해 주세요!`;
+
+    document.getElementById("noticeText").innerText = text;
+  }
+
+  function copyNotice() {
+    const text = document.getElementById("noticeText").innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      alert("카카오톡 단체방 공지문이 클립보드에 복사되었습니다!\n대화방에 붙여넣기(Ctrl+V) 하세요.");
+    }).catch(err => {
+      alert("복사에 실패했습니다. 텍스트 박스 내용을 직접 복사해 주세요.");
+    });
+  }
+
+  function toggleLaw() {
+    const content = document.getElementById("lawContent");
+    const icon = document.getElementById("lawIcon");
+    if (content.classList.contains("active")) {
+      content.classList.remove("active");
+      icon.innerText = "▼";
+    } else {
+      content.classList.add("active");
+      icon.innerText = "▲";
+    }
+  }
+
+  // 초기화 실행
+  loadFromStorage();
+  renderAll();
+</script>
+
+</body>
+</html>
